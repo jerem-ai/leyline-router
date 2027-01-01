@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leyline-router"
+version = "0.1.0"
+description = "Local-first routing and fallback for OpenAI-compatible chat APIs"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.116,<1",
+  "httpx>=0.28,<1",
+  "pydantic>=2.10,<3",
+  "PyYAML>=6,<7",
+  "uvicorn>=0.35,<1",
+]
+
+[project.scripts]
+leyline-router = "leyline.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8.4,<9", "httpx2>=2,<3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools]
+packages = ["leyline"]

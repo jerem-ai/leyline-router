@@ -1,0 +1,259 @@
+{
+  "$defs": {
+    "Automatic": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": true,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "frontier_gate": {
+          "$ref": "#/$defs/FrontierGate"
+        }
+      },
+      "title": "Automatic",
+      "type": "object"
+    },
+    "FrontierGate": {
+      "additionalProperties": false,
+      "properties": {
+        "gated_tiers": {
+          "default": [
+            "frontier"
+          ],
+          "items": {
+            "enum": [
+              "workhorse",
+              "strong",
+              "frontier"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Gated Tiers",
+          "type": "array"
+        },
+        "high_effort": {
+          "default": [
+            "high",
+            "xhigh"
+          ],
+          "items": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "xhigh"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "High Effort",
+          "type": "array"
+        },
+        "reasoning_confidence_threshold": {
+          "default": 0.78,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Reasoning Confidence Threshold",
+          "type": "number"
+        }
+      },
+      "title": "FrontierGate",
+      "type": "object"
+    },
+    "Lane": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "candidates"
+      ],
+      "title": "Lane",
+      "type": "object"
+    },
+    "Routing": {
+      "additionalProperties": false,
+      "properties": {
+        "auto": {
+          "$ref": "#/$defs/Automatic"
+        },
+        "task_flags": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Table"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Routing",
+      "type": "object"
+    },
+    "Row": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "when": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "propertyNames": {
+            "enum": [
+              "tools",
+              "images",
+              "large_input",
+              "local_only",
+              "task_declared",
+              "coding",
+              "reasoning",
+              "difficult"
+            ]
+          },
+          "title": "When",
+          "type": "object"
+        }
+      },
+      "required": [
+        "candidates",
+        "id",
+        "when"
+      ],
+      "title": "Row",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "off",
+            "shadow",
+            "enforce"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "large_input_bytes": {
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Large Input Bytes",
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "large_input_bytes",
+        "rows"
+      ],
+      "title": "Table",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "leyline.policy.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "listen_host": {
+      "default": "127.0.0.1",
+      "enum": [
+        "127.0.0.1",
+        "::1"
+      ],
+      "title": "Listen Host",
+      "type": "string"
+    },
+    "listen_port": {
+      "default": 8790,
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Listen Port",
+      "type": "integer"
+    },
+    "max_spend_cents": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Max Spend Cents",
+      "type": "integer"
+    },
+    "public_models": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,499}$": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+          "type": "string"
+        }
+      },
+      "title": "Public Models",
+      "type": "object"
+    },
+    "aliases": {
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,499}$": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,499}$",
+          "type": "string"
+        }
+      },
+      "title": "Aliases",
+      "type": "object"
+    },
+    "lanes": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9._-]{0,99}$": {
+          "$ref": "#/$defs/Lane"
+        }
+      },
+      "title": "Lanes",
+      "type": "object"
+    },
+    "routing": {
+      "$ref": "#/$defs/Routing"
+    }
+  },
+  "required": [
+    "schema",
+    "public_models",
+    "lanes"
+  ],
+  "title": "Policy",
+  "type": "object"
+}

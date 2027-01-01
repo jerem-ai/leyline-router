@@ -1,0 +1,19 @@
+schema: leyline.registry.v1
+routes:
+  laptop:
+    provider: ollama
+    base_url: http://127.0.0.1:11434/v1
+    upstream_model: llama3.2
+    cost_class: local
+    capabilities: {tier: workhorse}
+    timeout_seconds: 90
+    cooldown_seconds: 5
+  hosted:
+    provider: openai
+    base_url: https://api.openai.com/v1
+    upstream_model: gpt-4o-mini
+    api_key_env: ${PROVIDER_API_KEY}
+    cost_class: paid
+    reserve_cents: 10  # Example allowance for one attempt. Set your own estimate.
+    capabilities: {tier: frontier, vision: true, tool_calls: true}
+    disabled: true

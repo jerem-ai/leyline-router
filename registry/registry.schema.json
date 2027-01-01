@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "Capabilities": {
+      "additionalProperties": false,
+      "properties": {
+        "tier": {
+          "enum": [
+            "workhorse",
+            "strong",
+            "frontier"
+          ],
+          "title": "Tier",
+          "type": "string"
+        },
+        "vision": {
+          "default": false,
+          "title": "Vision",
+          "type": "boolean"
+        },
+        "tool_calls": {
+          "default": false,
+          "title": "Tool Calls",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tier"
+      ],
+      "title": "Capabilities",
+      "type": "object"
+    },
+    "Route": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$",
+          "title": "Provider",
+          "type": "string"
+        },
+        "base_url": {
+          "title": "Base Url",
+          "type": "string"
+        },
+        "upstream_model": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,499}$",
+          "title": "Upstream Model",
+          "type": "string"
+        },
+        "cost_class": {
+          "enum": [
+            "local",
+            "subscription",
+            "paid"
+          ],
+          "title": "Cost Class",
+          "type": "string"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/Capabilities"
+        },
+        "api_key_env": {
+          "anyOf": [
+            {
+              "pattern": "^\\$\\{[A-Z_][A-Z0-9_]*\\}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Key Env"
+        },
+        "timeout_seconds": {
+          "default": 180,
+          "maximum": 600,
+          "minimum": 0.1,
+          "title": "Timeout Seconds",
+          "type": "number"
+        },
+        "cooldown_seconds": {
+          "default": 60,
+          "maximum": 86400,
+          "minimum": 0,
+          "title": "Cooldown Seconds",
+          "type": "number"
+        },
+        "disabled": {
+          "default": false,
+          "title": "Disabled",
+          "type": "boolean"
+        },
+        "supports_streaming": {
+          "default": true,
+          "title": "Supports Streaming",
+          "type": "boolean"
+        },
+        "non_thinking_defaults": {
+          "$ref": "#/$defs/Sampling"
+        },
+        "reserve_cents": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Reserve Cents",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "base_url",
+        "upstream_model",
+        "cost_class",
+        "capabilities"
+      ],
+      "title": "Route",
+      "type": "object"
+    },
+    "Sampling": {
+      "additionalProperties": false,
+      "properties": {
+        "temperature": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature"
+        },
+        "top_p": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top P"
+        }
+      },
+      "title": "Sampling",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "leyline.registry.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "routes": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9._-]{0,99}$": {
+          "$ref": "#/$defs/Route"
+        }
+      },
+      "title": "Routes",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "routes"
+  ],
+  "title": "Registry",
+  "type": "object"
+}

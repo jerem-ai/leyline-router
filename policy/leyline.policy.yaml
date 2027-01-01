@@ -1,0 +1,38 @@
+schema: leyline.policy.v1
+listen_host: 127.0.0.1
+listen_port: 8790
+max_spend_cents: 0
+
+public_models:
+  leyline/local: offline
+  leyline/auto: standard
+  leyline/deep: advanced
+aliases:
+  local: leyline/local
+  auto: leyline/auto
+  deep: leyline/deep
+lanes:
+  offline: {candidates: [laptop]}
+  standard: {candidates: [laptop, hosted]}
+  advanced: {candidates: [hosted]}
+
+routing:
+  auto:
+    enabled: true
+    frontier_gate:
+      gated_tiers: [frontier]
+      high_effort: [high, xhigh]
+      reasoning_confidence_threshold: 0.78
+  task_flags:
+    mode: "off"
+    large_input_bytes: 65536
+    rows:
+      - id: private
+        when: {local_only: true}
+        candidates: [laptop]
+      - id: complex
+        when: {difficult: true, task_declared: true}
+        candidates: [laptop, hosted]
+      - id: default
+        when: {}
+        candidates: [laptop]

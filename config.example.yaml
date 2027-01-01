@@ -1,0 +1,6 @@
+schema: leyline.config.v1
+# Paths resolve relative to this file. The registry defines two endpoints.
+# Local     http://127.0.0.1:11434/v1
+# Optional  https://api.openai.com/v1 with ${PROVIDER_API_KEY}
+registry: registry/models.yaml
+policy: policy/leyline.policy.yaml
